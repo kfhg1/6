@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>المجتمع التعليمي - منصة ذكرني</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background-color: #f7fdf9; margin: 0; padding: 0; }
+    header {
+      background-color: #006c35;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    header img { height: 50px; }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    nav a {
+      color: white;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    h2 {
+      color: #006c35;
+      text-align: center;
+    }
+
+    form {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: none;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 25px;
+      background-color: #006c35;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .posts {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+
+    .post {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .post:last-child {
+      border-bottom: none;
+    }
+
+    footer {
+      background: linear-gradient(135deg, #004d24, #006c35);
+      color: #e0f2e9;
+      padding: 30px 20px;
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .footer-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .footer-section {
+      flex: 1 1 250px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .footer-section h3 {
+      color: #a4d29f;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .footer-section a {
+      color: #d0f0c0;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body onload="checkLogin()">
+  <header>
+    <div class="logo">
+      <img src="https://upload.wikimedia.org/wikipedia/ar/thumb/7/75/شعار_جامعة_جازان.svg/200px-شعار_جامعة_جازان.svg.png" alt="شعار الجامعة" />
+      <h1>منصة ذكرني</h1>
+    </div>
+    <nav>
+      <a href="index.html">الرئيسية</a>
+      <a href="login.html">تسجيل الدخول</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>👥 المجتمع التعليمي</h2>
+
+    <form onsubmit="submitPost(event)">
+      <label for="daily">✍️ اكتب وردك اليومي أو ملاحظاتك:</label>
+      <textarea id="daily" rows="4" placeholder="مثال: راجعت مادة الأحياء اليوم..."></textarea>
+      <button type="submit">إرسال</button>
+    </form>
+
+    <div class="posts" id="postContainer"></div>
+  </main>
+
+  <footer>
+    <div class="footer-container">
+      <div class="footer-section"><h3>📞 الدعم الفني</h3><p>جامعة جازان هنا لخدمتك دائمًا</p></div>
+      <div class="footer-section"><h3>☎ رقم التواصل</h3><p><a href="tel:+966173295000">0173295000</a></p></div>
+      <div class="footer-section"><h3>📧 البريد الإلكتروني</h3><p><a href="mailto:ccc@jazanu.edu.sa">ccc@jazanu.edu.sa</a></p></div>
+    </div>
+  </footer>
+
+  <script>
+    function checkLogin() {
+      if (!localStorage.getItem("loggedIn")) {
+        alert("🔒 يجب تسجيل الدخول أولاً.");
+        window.location.href = "login.html";
+      }
+    }
+
+    function submitPost(e) {
+      e.preventDefault();
+      const content = document.getElementById("daily").value.trim();
+      if (content === "") return;
+      const container = document.getElementById("postContainer");
+      const post = document.createElement("div");
+      post.className = "post";
+      post.textContent = content;
+      container.prepend(post);
+      document.getElementById("daily").value = "";
+
+      const existing = JSON.parse(localStorage.getItem("posts") || "[]");
+      existing.unshift(content);
+      localStorage.setItem("posts", JSON.stringify(existing));
+    }
+
+    function loadPosts() {
+      const data = JSON.parse(localStorage.getItem("posts") || "[]");
+      const container = document.getElementById("postContainer");
+      data.forEach(txt => {
+        const post = document.createElement("div");
+        post.className = "post";
+        post.textContent = txt;
+        container.appendChild(post);
+      });
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>

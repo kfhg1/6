@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>جدول المراجعة - منصة ذكرني</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background-color: #f4fdf7; margin: 0; padding: 20px; }
+    h1 { text-align: center; color: #006c35; }
+    form {
+      background: #ffffff;
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    input, select, button {
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #006c35;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background-color: #004d24; }
+    table {
+      width: 100%;
+      margin-top: 30px;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ccc;
+      text-align: center;
+    }
+    th {
+      background-color: #006c35;
+      color: white;
+    }
+    td button {
+      background-color: #e74c3c;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    td button:hover {
+      background-color: #c0392b;
+    }
+  </style>
+</head>
+<body onload="checkLogin()">
+  <h1>📚 جدول المراجعة</h1>
+
+  <form onsubmit="addSubject(event)">
+    <input type="text" id="subject" placeholder="اسم المادة" required />
+    <select id="priority">
+      <option value="">اختر الأولوية</option>
+      <option value="مرتفعة">مرتفعة 🔥</option>
+      <option value="متوسطة">متوسطة ⚠️</option>
+      <option value="منخفضة">منخفضة 🧊</option>
+    </select>
+    <input type="date" id="date" required />
+    <button type="submit">إضافة</button>
+  </form>
+
+  <table id="reviewTable">
+    <thead>
+      <tr>
+        <th>المادة</th>
+        <th>الأولوية</th>
+        <th>التاريخ</th>
+        <th>إجراء</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    function checkLogin() {
+      if (!localStorage.getItem("loggedIn")) {
+        alert("🔒 يجب تسجيل الدخول أولاً.");
+        window.location.href = "login.html";
+      }
+    }
+
+    const tableBody = document.querySelector("#reviewTable tbody");
+
+    function addSubject(event) {
+      event.preventDefault();
+      const subject = document.getElementById("subject").value.trim();
+      const priority = document.getElementById("priority").value;
+      const date = document.getElementById("date").value;
+
+      if (subject && priority && date) {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${subject}</td>
+          <td>${priority}</td>
+          <td>${date}</td>
+          <td><button onclick="deleteRow(this)">🗑️ حذف</button></td>
+        `;
+        tableBody.appendChild(row);
+        document.querySelector("form").reset();
+        saveData();
+      }
+    }
+
+    function deleteRow(btn) {
+      btn.parentElement.parentElement.remove();
+      saveData();
+    }
+
+    function saveData() {
+      const data = [];
+      tableBody.querySelectorAll("tr").forEach(row => {
+        const cells = row.querySelectorAll("td");
+        data.push({
+          subject: cells[0].textContent,
+          priority: cells[1].textContent,
+          date: cells[2].textContent
+        });
+      });
+      localStorage.setItem("reviewSubjects", JSON.stringify(data));
+    }
+
+    function loadData() {
+      const data = JSON.parse(localStorage.getItem("reviewSubjects") || "[]");
+      data.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.subject}</td>
+          <td>${item.priority}</td>
+          <td>${item.date}</td>
+          <td><button onclick="deleteRow(this)">🗑️ حذف</button></td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
